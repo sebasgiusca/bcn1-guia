@@ -849,13 +849,13 @@ function verificarAcreditacion(vrId) {
       if (finLocal) {
         // El panel ha reabierto el enlace o ha empezado un viaje nuevo despues de que el conductor lo cerrara
         if (viajeNuevo) localStorage.removeItem('bcn1_fin_' + vrId);
-        else { acredTimer = setTimeout(() => verificarAcreditacion(vrId), 15000); return; }
+        else { acredTimer = setTimeout(() => verificarAcreditacion(vrId), POLL_TOMYARD_MS); return; }
       }
       if (estaAcreditado(data)) { ocultarBloqueo(); return; }
       mostrarBloqueo('acred', vrId);
-      acredTimer = setTimeout(() => verificarAcreditacion(vrId), 15000);
+      acredTimer = setTimeout(() => verificarAcreditacion(vrId), POLL_TOMYARD_MS);
     })
-    .catch(() => { mostrarBloqueo('acred', vrId); acredTimer = setTimeout(() => verificarAcreditacion(vrId), 15000); });
+    .catch(() => { mostrarBloqueo('acred', vrId); acredTimer = setTimeout(() => verificarAcreditacion(vrId), POLL_TOMYARD_MS); });
 }
 /* Fin del recorrido: lo marca el conductor (boton), el panel (campo fin) o la salida del recinto con GPS. Desde entonces el enlace queda cerrado en este movil. */
 function finalizarRecorrido(avisarServidor) {
