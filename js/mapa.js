@@ -113,7 +113,7 @@ function geoPuntoLlaves(d) {
   return { ll: GEO_FIJO.llavesA, cual: 'A' };
 }
 
-let geoMap = null, geoDyn = null, geoLastBounds = null;
+let geoMap = null, geoDyn = null, geoLastBounds = null, geoFitClave = '';
 function geoInit() {
   if (geoMap || typeof L === 'undefined') return;
   // El mapa se limita al recinto de BCN1 (GEO_BBOX con un pequeno margen): no se puede arrastrar fuera ni alejar mas de lo que cabe el site.
@@ -140,8 +140,15 @@ function geoFit(pts) {
   if (!geoMap || !pts.length) return;
   geoLastBounds = L.latLngBounds(pts.map(p => L.latLng(p[0], p[1]))).pad(0.25);
   geoMap.invalidateSize();
+  // La guia repinta el mapa en cada consulta (cada 5 s). Solo se recoloca cuando cambia lo dibujado o el tamano del hueco del mapa:
+  // si se recolocara siempre, el zoom o el arrastre del conductor se desharian en cada consulta.
+  const hueco = document.getElementById('mapWrap');
+  const clave = pts.map(p => Number(p[0]).toFixed(6) + ',' + Number(p[1]).toFixed(6)).join(';') + '|' + (hueco ? hueco.clientWidth + 'x' + hueco.clientHeight : '');
+  const igual = clave === geoFitClave;
+  geoFitClave = clave;
   // Si la navegacion esta siguiendo al camion, no se recoloca el mapa (el boton de centrar sigue usando geoLastBounds)
   if (typeof navFollow !== 'undefined' && navFollow && typeof navUltPos !== 'undefined' && navUltPos) return;
+  if (igual) return;
   geoMap.fitBounds(geoLastBounds, { maxZoom: 19 });
 }
 /* Dibuja la situacion segun la fase real: 0 garita, 1 ir al muelle, 2 sala de espera, 3 llaves y salida.
